@@ -1,20 +1,24 @@
 spring:
   datasource:
-    url: ${DB_URL}               # Render PostgreSQL JDBC URL
-    username: ${DB_USER}         # Render database username
-    password: ${DB_PASSWORD}     # Render database password
+    url: ${DB_URL}               # Render database URL
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+    database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
-  
+
   mail:
-    host: ${EMAIL_HOST_NAME}     
+    host: ${EMAIL_HOST_NAME}
     port: 465
-    username: ${EMAIL_USER_NAME} 
-    password: ${EMAIL_PASSWORD}  
+    username: ${EMAIL_USER_NAME}
+    password: ${EMAIL_PASSWORD}
     properties:
       mail:
         smtp:
@@ -29,16 +33,16 @@ spring:
 application:
   security:
     jwt:
-      secret-key: ${JWT_SECRET_KEY} 
-      expiration: 10368000000  
+      secret-key: ${JWT_SECRET_KEY}
+      expiration: 10368000000
       refresh-token:
-        expiration: 10368000000  
+        expiration: 10368000000
   mailing:
     frontend:
-      activation-url: ${FRONTEND_URL}/activate-account
+      activation-url: ${FRONTEND_URL}/activate-account  # Use deployed frontend URL
   file:
     uploads:
-      photos-output-path: ${UPLOADS_PATH}  
+      photos-output-path: ./uploads  # local, ephemeral storage
 
 server:
   port: 8088
