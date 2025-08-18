@@ -1,0 +1,44 @@
+spring:
+  datasource:
+    url: ${DB_URL}               # Render PostgreSQL JDBC URL
+    username: ${DB_USER}         # Render database username
+    password: ${DB_PASSWORD}     # Render database password
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  
+  mail:
+    host: ${EMAIL_HOST_NAME}     
+    port: 465
+    username: ${EMAIL_USER_NAME} 
+    password: ${EMAIL_PASSWORD}  
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+            trust: "*"
+          starttls:
+            enable: true
+    protocol: smtp
+
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET_KEY} 
+      expiration: 10368000000  
+      refresh-token:
+        expiration: 10368000000  
+  mailing:
+    frontend:
+      activation-url: ${FRONTEND_URL}/activate-account
+  file:
+    uploads:
+      photos-output-path: ${UPLOADS_PATH}  
+
+server:
+  port: 8088
