@@ -4,12 +4,12 @@
 FROM maven:3.8.7-openjdk-18 AS build
 WORKDIR /build
 
-# Copy pom.xml from book-network folder
+# Copy pom.xml from book-network
 COPY book-network/pom.xml .
 RUN mvn dependency:go-offline
 
 # Copy the source code
-COPY book-network/src/ src/
+COPY book-network/src src
 RUN mvn clean package -DskipTests
 
 # =====================
@@ -18,14 +18,15 @@ RUN mvn clean package -DskipTests
 FROM amazoncorretto:17
 WORKDIR /app
 
-# Copy the JAR dynamically from build stage
+# Copy the JAR from build stage
 COPY --from=build /build/target/*.jar /app/app.jar
 
-# Expose the port your Spring Boot app runs on
+# Expose Spring Boot port
 EXPOSE 8088
 
 # =====================
 # Environment Variables
+# (to be set in Render dashboard or Docker Compose)
 # =====================
 ENV DB_URL=${DB_URL}
 ENV DB_USER=${DB_USER}
