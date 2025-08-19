@@ -4,12 +4,12 @@
 FROM maven:3.8.7-openjdk-18 AS build
 WORKDIR /build
 
-# Copy pom.xml and download dependencies
-COPY book-network/pom.xml .
+# Copy only pom.xml first to cache dependencies
+COPY pom.xml .
 RUN mvn dependency:go-offline
 
 # Copy the source code and build the application
-COPY book-network/src ./src
+COPY src src
 RUN mvn clean package -DskipTests
 
 # =====================
@@ -26,6 +26,7 @@ EXPOSE 8088
 
 # =====================
 # Environment Variables
+# (to be set in Render dashboard or Docker Compose)
 # =====================
 ENV DB_URL=${DB_URL}
 ENV DB_USER=${DB_USER}
@@ -34,12 +35,12 @@ ENV EMAIL_HOST_NAME=${EMAIL_HOST_NAME}
 ENV EMAIL_USER_NAME=${EMAIL_USER_NAME}
 ENV EMAIL_PASSWORD=${EMAIL_PASSWORD}
 ENV JWT_SECRET_KEY=${JWT_SECRET_KEY}
-ENV UPLOADS_PATH=/uploads
+ENV UPLOADS_PATH=/app/uploads
 
 # Create uploads directory
-RUN mkdir -p uploads
+RUN mkdir -p /app/uploads
 
 # =====================
 # Run Spring Boot app
 # =====================
-CMD ["java", "-Dspring.profiles.active=dev", "-jar", "/app/app.jar"]
+CMD ["java", "-jar", "-Dspring.profiles.active=dev", "/app/app.jar"]
