@@ -37,14 +37,9 @@ ENV JWT_SECRET_KEY=${JWT_SECRET_KEY}
 ENV UPLOADS_PATH=/app/uploads
 
 # Create uploads directory
-RUN mkdir -p /app/uploads
+RUN mkdir -p uploads
 
 # =====================
 # Run Spring Boot app
 # =====================
-CMD java -jar \
-    -Dspring.profiles.active=dev \
-    -Dspring.datasource.url=${DB_URL} \
-    -Dspring.datasource.username=${DB_USER} \
-    -Dspring.datasource.password=${DB_PASSWORD} \
-    /app/app.jar
+CMD ["java", "-jar", ""-Dspring.profiles.active=dev"", "/app/app.jar"]
