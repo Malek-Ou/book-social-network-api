@@ -39,7 +39,7 @@ application:
         expiration: 10368000000
   mailing:
     frontend:
-      activation-url: ${FRONTEND_URL}/activate-account  # Use deployed frontend URL
+      activation-url: http://localhost:4200/activate-account
   file:
     uploads:
       photos-output-path: ./uploads  # local, ephemeral storage
