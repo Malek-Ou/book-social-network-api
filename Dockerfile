@@ -4,12 +4,12 @@
 FROM maven:3.8.7-openjdk-18 AS build
 WORKDIR /build
 
-# Copy only pom.xml first to cache dependencies
-COPY pom.xml .
+# Copy pom.xml and download dependencies
+COPY book-network/pom.xml .
 RUN mvn dependency:go-offline
 
 # Copy the source code and build the application
-COPY src src
+COPY book-network/src ./src
 RUN mvn clean package -DskipTests
 
 # =====================
@@ -25,7 +25,7 @@ COPY --from=build /build/target/*.jar /app/app.jar
 EXPOSE 8088
 
 # =====================
-# Environment Variables (set in Render dashboard)
+# Environment Variables
 # =====================
 ENV DB_URL=${DB_URL}
 ENV DB_USER=${DB_USER}
@@ -42,4 +42,4 @@ RUN mkdir -p uploads
 # =====================
 # Run Spring Boot app
 # =====================
-CMD ["java", "-jar", ""-Dspring.profiles.active=dev"", "/app/app.jar"]
+CMD ["java", "-Dspring.profiles.active=dev", "-jar", "/app/app.jar"]
