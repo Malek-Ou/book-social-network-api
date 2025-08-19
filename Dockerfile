@@ -4,14 +4,12 @@
 FROM maven:3.8.7-openjdk-18 AS build
 WORKDIR /build
 
-# Copy everything (pom.xml + src/) to ensure Docker sees all needed files
-COPY pom.xml .
-COPY src/ src/
-
-# Download dependencies first (caches them if unchanged)
+# Copy pom.xml from book-network folder
+COPY book-network/pom.xml .
 RUN mvn dependency:go-offline
 
-# Build the application
+# Copy the source code
+COPY book-network/src/ src/
 RUN mvn clean package -DskipTests
 
 # =====================
@@ -20,15 +18,14 @@ RUN mvn clean package -DskipTests
 FROM amazoncorretto:17
 WORKDIR /app
 
-# Copy the built JAR from the build stage
+# Copy the JAR dynamically from build stage
 COPY --from=build /build/target/*.jar /app/app.jar
 
-# Expose the port Spring Boot will run on
+# Expose the port your Spring Boot app runs on
 EXPOSE 8088
 
 # =====================
 # Environment Variables
-# (to be set in Render dashboard or Docker Compose)
 # =====================
 ENV DB_URL=${DB_URL}
 ENV DB_USER=${DB_USER}
@@ -45,5 +42,4 @@ RUN mkdir -p /app/uploads
 # =====================
 # Run Spring Boot app
 # =====================
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
-CMD ["--spring.profiles.active=dev"]
+CMD ["java", "-jar", "-Dspring.profiles.active=dev", "/app/app.jar"]
