@@ -1,13 +1,7 @@
-
 on:
   push:
     branches:
       - main
-    paths:
-      - book-network/**
-      - docker/backend/**
-      - .github/workflows/backend.yml
-
 jobs:
   run-tests:
     runs-on: ubuntu-latest
@@ -23,9 +17,8 @@ jobs:
           distribution: 'temurin'
 
       - name: Run backend tests
-        run: |
-          cd book-network
-          ./mvnw clean test
+        working-directory: book-network
+        run: ./mvnw clean test
         continue-on-error: true
 
       - name: Show backend test failures
@@ -46,11 +39,16 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Get project version
+        id: version
+        working-directory: book-network
+        run: echo "VERSION=$(./mvnw -q -Dexec.executable='echo' -Dexec.args='${project.version}' --non-recursive exec:exec)" >> $GITHUB_ENV
+
       - name: Build Docker image
         run: |
-          cd book-network
-          VERSION=$(./mvnw -q -Dexec.executable='echo' -Dexec.args='${project.version}' --non-recursive exec:exec)
-          docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/bsn-api:$VERSION -f docker/backend/Dockerfile .
+          docker build \
+            -t ${{ secrets.DOCKERHUB_USERNAME }}/bsn-api:${{ env.VERSION }} \
+            -f docker/backend/Dockerfile .
 
       - name: Login to DockerHub
         uses: docker/login-action@v3
@@ -60,8 +58,8 @@ jobs:
 
       - name: Push Docker images
         run: |
-          docker push ${{ secrets.DOCKERHUB_USERNAME }}/bsn-api:$VERSION
-          docker tag ${{ secrets.DOCKERHUB_USERNAME }}/bsn-api:$VERSION ${{ secrets.DOCKERHUB_USERNAME }}/bsn-api:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/bsn-api:${{ env.VERSION }}
+          docker tag ${{ secrets.DOCKERHUB_USERNAME }}/bsn-api:${{ env.VERSION }} ${{ secrets.DOCKERHUB_USERNAME }}/bsn-api:latest
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/bsn-api:latest
 
   deploy:
@@ -71,5 +69,5 @@ jobs:
     steps:
       - name: Trigger Render deployment
         run: |
-          curl -X POST "https://api.render.com/v1/services/   ${{ secrets.RENDER_SERVICE_ID }}/deploys" \
+          curl -X POST "https://api.render.com/v1/services/${{ secrets.RENDER_SERVICE_ID }}/deploys" \
           -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}"
